@@ -50,7 +50,6 @@ from lib.vontobel_scraper import VontobelJobScraper
 from lib.snb_scraper import SNBJobScraper
 from lib.adobe_scraper import AdobeJobScraper
 from lib.six_scraper import SIXJobScraper
-from lib.deepmind_scraper import DeepMindJobScraper
 from lib.anthropic_scraper import AnthropicJobScraper
 from lib.thomsonreuters_scraper import ThomsonReutersJobScraper
 from lib.squarepoint_scraper import SquarepointJobScraper
@@ -65,6 +64,8 @@ from lib.isomorphic_scraper import IsomorphicJobScraper
 from lib.glencore_scraper import GlencoreJobScraper
 from lib.huawei_scraper import HuaweiJobScraper
 from lib.post_scraper import PostJobScraper
+from lib.lukb_scraper import LUKBJobScraper
+from lib.bkb_scraper import BKBJobScraper
 
 # Keep noise down; scrapers log their own errors at ERROR level.
 logging.basicConfig(level=logging.WARNING, format='%(levelname)s - %(message)s')
@@ -78,12 +79,12 @@ SCRAPERS = [
     IMCJobScraper, MathrixJobScraper, SBBJobScraper, SwisscomJobScraper,
     SwissReJobScraper, ZurichJobScraper, PostFinanceJobScraper, MobiliarJobScraper,
     RedHatJobScraper, DatabricksJobScraper, MillenniumJobScraper, VontobelJobScraper,
-    SNBJobScraper, AdobeJobScraper, SIXJobScraper, DeepMindJobScraper,
+    SNBJobScraper, AdobeJobScraper, SIXJobScraper,
     AnthropicJobScraper, ThomsonReutersJobScraper, SquarepointJobScraper,
     ManJobScraper, WorldQuantJobScraper, OpenAIJobScraper, PalantirJobScraper,
     UBSJobScraper, RaiffeisenJobScraper, PartnersGroupJobScraper,
     IsomorphicJobScraper, GlencoreJobScraper,
-    HuaweiJobScraper, PostJobScraper,
+    HuaweiJobScraper, PostJobScraper, LUKBJobScraper, BKBJobScraper,
 ]
 
 

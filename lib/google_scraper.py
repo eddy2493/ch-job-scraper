@@ -56,7 +56,8 @@ class GoogleJobScraper(JobScraper):
                 else:
                     break
             else:
-                logging.error("Could not scrape Google")
+                logging.error(f"Could not scrape {self.company}: HTTP {response.status_code}")
+                break
                 
         return self.current_listings
 

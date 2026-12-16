@@ -54,12 +54,12 @@ class WorldQuantJobScraper(JobScraper):
 
             soup = BeautifulSoup(response.text, 'html.parser')
 
-            for li in soup.select('.cg-list li'):
+            for li in soup.select('li.js-jobs-item'):
                 data_location = (li.get('data-location') or '').lower()
                 if not any(slug in data_location for slug in self.CH_LOCATION_SLUGS):
                     continue
 
-                a = li.select_one('a.fo-link')
+                a = li.select_one('a.jobs-accordion__link')
                 if not a:
                     continue
 
@@ -70,10 +70,10 @@ class WorldQuantJobScraper(JobScraper):
                 job_id = match.group(1)
                 link = f"{self.BASE}?id={job_id}"
 
-                title_elem = li.select_one('h4')
+                title_elem = li.select_one('.jobs-accordion__job-title')
                 title = title_elem.get_text(strip=True) if title_elem else ''
 
-                loc_elem = li.select_one('.fo-location')
+                loc_elem = li.select_one('.jobs-accordion__job-location')
                 location = loc_elem.get_text(strip=True) if loc_elem else ''
 
                 dept_slug = li.get('data-department', '')

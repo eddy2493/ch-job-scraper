@@ -34,10 +34,10 @@ class PartnersGroupJobScraper(JobScraper):
     (technology / investments / capital markets / quant & risk), plus quant/trading titles.
     """
 
-    API_URL = "https://idxatsportal-prod-api.connectid.cloud/api/clients/67/jobs"
+    API_URL = "https://idxatsportal-prod-api.connectid.cloud/api/clients/partnersgroup-ea2xy/jobs"
     # Public API token embedded in https://www.partnersgroup.com/en/javascripts/shared/jobs-ats.js
-    API_TOKEN = ("56f067aa86809e1165da1621d1edbb9b6bcda4fc36b297be4fc1e5e1da4c2d230"
-                 "a5c81d040cdfa994ecf9c2d1c05b9cb00d36527d73ed6611b695af86c049f80")
+    API_TOKEN = ("615efebf10b2c591df84a0b00612c334bb44778f4c9d8326b44560f6cd49534e"
+                 "a8f415ac5ca4a7841801554a373c8da5bcfed7ea416bfb7b2dfa3c67b18b7ef4")
     JOB_URL = "https://www.partnersgroup.com/en/careers/open-positions/job-details/{reqid}"
 
     CH_TERMS = ("zug", "baar", "zurich", "zürich", "geneva", "switzerland", "schweiz", "luzern")

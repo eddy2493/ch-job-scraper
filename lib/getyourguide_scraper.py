@@ -30,44 +30,38 @@ class GetYourGuideJobListing(JobListing):
 class GetYourGuideJobScraper(JobScraper):
     def __init__(self):
         super().__init__(company_name="GetYourGuide")
-        # GetYourGuide uses Greenhouse API
-        self.api_url = "https://boards-api.greenhouse.io/v1/boards/getyourguide/jobs"
-        self.location = "Zurich"
+        # GetYourGuide moved from Greenhouse to Ashby
+        self.api_url = "https://api.ashbyhq.com/posting-api/job-board/getyourguide"
+        self.location = "zurich"
         self.logo_path = "lib/getyourguide.png"
 
     def scrape(self) -> List[GetYourGuideJobListing]:
-        """Scrape job listings from GetYourGuide's Greenhouse API."""
+        """Scrape job listings from GetYourGuide's Ashby job board API."""
         listings = []
 
         try:
-            response = requests.get(self.api_url)
+            response = requests.get(self.api_url, timeout=20)
             if response.status_code != 200:
                 logging.error(f"Error fetching jobs: {response.status_code}")
                 return listings
 
-            data = response.json()
+            for job in response.json().get("jobs", []):
+                if not job.get("isListed", True):
+                    continue
+                locations = [job.get("location") or ""] + [
+                    l.get("location", "") if isinstance(l, dict) else str(l)
+                    for l in job.get("secondaryLocations") or []
+                ]
+                if not any(self.location in loc.lower() or "zürich" in loc.lower() for loc in locations):
+                    continue
 
-            # Filter for Zurich jobs
-            for job in data.get("jobs", []):
-                location_name = job.get("location", {}).get("name", "")
-                if self.location in location_name:
-                    # Get department/team if available
-                    departments = job.get("departments", [])
-                    team = departments[0]["name"] if departments else "Engineering"
-
-                    # Extract job ID from the URL or use internal_job_id
-                    job_id = str(job.get("id", ""))
-
-                    link = f"https://getyourguide.careers/jobs/{job_id}"
-
-                    listing = GetYourGuideJobListing(
-                        listing_id=job_id,
-                        title=job.get("title", ""),
-                        team=team,
-                        location=location_name,
-                        link=link
-                    )
-                    listings.append(listing)
+                listings.append(GetYourGuideJobListing(
+                    listing_id=job["id"],
+                    title=job.get("title", ""),
+                    team=job.get("team") or job.get("department") or "",
+                    location=job.get("location", ""),
+                    link=job.get("jobUrl", ""),
+                ))
 
             self.current_listings = listings
 

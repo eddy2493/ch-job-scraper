@@ -58,9 +58,17 @@ class SnapJobScraper(JobScraper):
         
     def scrape(self):
         response = requests.get('https://careers.snap.com/api/jobs', params=self.params, headers=self.headers, cookies=self.cookies)
-        if response.status_code == 200:
-            response = response.json()["body"]
-        self.current_listings.extend([SnapJobListing(a["_source"]["id"], a["_source"]["title"], a["_source"]["primary_location"], a["_source"]["absolute_url"]) for a in response])
+        response.raise_for_status()
+        jobs = response.json()["body"]
+        # The API ignores the location param now, so filter client-side.
+        for a in jobs:
+            src = a["_source"]
+            office_locs = [o.get("location", "") for o in src.get("offices", [])]
+            location = src.get("primary_location") or ", ".join(office_locs)
+            haystack = " ".join([location] + office_locs).lower()
+            if "zurich" not in haystack and "zürich" not in haystack and "switzerland" not in haystack:
+                continue
+            self.current_listings.append(SnapJobListing(src["id"], src["title"], location, src["absolute_url"]))
         return self.current_listings
         
     def _create_listing_from_dict(self, data: Dict[str, Any]) -> SnapJobListing:

@@ -30,15 +30,19 @@ class SwissReJobScraper(JobScraper):
     def __init__(self):
         super().__init__(company_name="Swiss Re")
         self.base_url = "https://careers.swissre.com/search/"
-        self.job_families = ["Asset+Management", "Data", "Finance", "Technology"]
+        # The "Job Family" facet values changed and are rendered client-side, so the old
+        # family filter matches nothing. Filter on location + title keywords instead.
+        self.title_keywords = ("data", "engineer", "developer", "software", "technolog", " it ", " ai ",
+                               "cloud", "cyber", "security", "quant", "actuar", "risk", "invest",
+                               "portfolio", "asset", "financ", "treasury", "analyt", "architect",
+                               "machine learning", "digital", "model")
         self.location = "Zurich, Zurich, CH"
         self.shifttype = "Regular Employment"
         self.logo_path = "lib/swissre.png"
 
-    def _build_filter_url(self, job_family: str) -> str:
+    def _build_filter_url(self) -> str:
         return (
             f"{self.base_url}?q="
-            f"&optionsFacetsDD_customfield2={job_family}"
             f"&optionsFacetsDD_location={self.location}"
             f"&optionsFacetsDD_shifttype={self.shifttype}"
         )
@@ -53,8 +57,7 @@ class SwissReJobScraper(JobScraper):
         })
 
         try:
-            for family in self.job_families:
-                filter_url = self._build_filter_url(family)
+            for filter_url in [self._build_filter_url()]:
                 html = self._fetch_page(session, filter_url, 1)
                 if not html:
                     continue
@@ -111,6 +114,9 @@ class SwissReJobScraper(JobScraper):
                 row
             )
             location = loc_match.group(1).strip() if loc_match else "Zurich"
+
+            if not any(kw in f" {title.lower()} " for kw in self.title_keywords):
+                continue
 
             jobs.append(SwissReJobListing(
                 listing_id=listing_id,

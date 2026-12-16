@@ -46,11 +46,11 @@ class ThomsonReutersJobScraper(JobScraper):
                 'Accept-Language': 'en-US,en;q=0.9',
             })
             init_url = f"{self.BASE_URL}{self.SITE_PATH}?locationHierarchy2={self.LOCATION_ID}"
-            session.get(init_url, timeout=15)
+            init_resp = session.get(init_url, timeout=15)
 
             csrf_token = session.cookies.get("CALYPSO_CSRF_TOKEN")
             if not csrf_token:
-                logging.error("Thomson Reuters: failed to obtain CSRF token")
+                logging.error(f"Thomson Reuters: failed to obtain CSRF token (init page returned {init_resp.status_code})")
                 return listings
 
             offset = 0
